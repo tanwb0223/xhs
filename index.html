@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>封面裁剪助手 - 一键适配抖音/小红书/微博</title>
+  <meta name="description" content="上传一张封面图，自动裁剪生成抖音、小红书、微博三个平台的适配尺寸，一键下载。">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%236366f1' rx='12' width='100' height='100'/><path fill='white' d='M30 25h40v10H30zM30 45h25v10H30zM30 65h35v10H30z'/></svg>">
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="container">
+      <div class="header-inner">
+        <div class="logo-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <circle cx="8.5" cy="8.5" r="1.5"/>
+            <polyline points="21 15 16 10 5 21"/>
+          </svg>
+        </div>
+        <div class="header-text">
+          <h1>封面裁剪助手</h1>
+          <p>上传一张图，适配三个平台</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container">
+    <div class="main-grid">
+      <!-- Left Panel -->
+      <div class="left-panel">
+        <!-- Upload Card -->
+        <div class="card">
+          <h2 class="card-title">上传图片</h2>
+
+          <div class="upload-area" id="uploadArea">
+            <input type="file" id="uploadInput" accept="image/jpeg,image/png" hidden>
+
+            <div id="uploadContent">
+              <div class="upload-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/>
+                  <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+              </div>
+              <p class="upload-text">拖拽图片到这里，或 <strong>点击上传</strong></p>
+              <p class="upload-hint">支持 JPG/PNG，最大 10MB</p>
+            </div>
+
+            <img id="uploadPreview" class="upload-preview hidden" alt="预览">
+            <p id="uploadFileName" class="upload-file-name hidden"></p>
+
+            <button class="upload-delete" id="uploadDelete" type="button" hidden>
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
+
+            <p class="upload-error-msg hidden" id="uploadErrorMsg"></p>
+          </div>
+        </div>
+
+        <!-- Platform Selection Card -->
+        <div class="card">
+          <h2 class="card-title">选择平台</h2>
+
+          <div class="platform-list" id="platformList">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Watermark Card -->
+        <div class="card" id="watermarkCard">
+          <h2 class="card-title">水印设置</h2>
+
+          <!-- Enable Toggle -->
+          <div class="watermark-toggle">
+            <label class="toggle-label">
+              <span class="toggle-text">启用水印</span>
+              <input type="checkbox" id="watermarkEnabled">
+              <span class="toggle-switch"></span>
+            </label>
+          </div>
+
+          <!-- Watermark Options (hidden when disabled) -->
+          <div class="watermark-options hidden" id="watermarkOptions">
+            <!-- Type Selection -->
+            <div class="watermark-type">
+              <label class="type-label">
+                <input type="radio" name="watermarkType" value="text" checked>
+                <span class="type-btn">文字</span>
+              </label>
+              <label class="type-label">
+                <input type="radio" name="watermarkType" value="image">
+                <span class="type-btn">图片</span>
+              </label>
+            </div>
+
+            <!-- Text Watermark Panel -->
+            <div class="watermark-panel" id="textPanel">
+              <input type="text" id="watermarkText" class="watermark-input" placeholder="输入水印文字" value="封面裁剪助手">
+              <div class="watermark-row">
+                <label class="watermark-field-label">颜色</label>
+                <input type="color" id="watermarkColor" class="watermark-color" value="#ffffff">
+              </div>
+              <div class="watermark-row">
+                <label class="watermark-field-label">字号</label>
+                <input type="range" id="watermarkFontSize" class="watermark-slider" min="12" max="72" value="24">
+                <span class="watermark-value" id="fontSizeValue">24px</span>
+              </div>
+            </div>
+
+            <!-- Image Watermark Panel (hidden by default) -->
+            <div class="watermark-panel hidden" id="imagePanel">
+              <div class="watermark-upload" id="watermarkUploadArea">
+                <input type="file" id="watermarkImageInput" accept="image/*" hidden>
+                <div class="watermark-upload-content" id="watermarkUploadContent">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <span>上传水印图片</span>
+                </div>
+                <img id="watermarkImagePreview" class="watermark-image-preview hidden" alt="水印预览">
+                <button class="watermark-image-remove hidden" id="watermarkImageRemove" type="button">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Position Grid -->
+            <div class="watermark-position">
+              <span class="watermark-field-label">位置</span>
+              <div class="position-grid" id="positionGrid">
+                <button type="button" class="position-btn" data-position="top-left"></button>
+                <button type="button" class="position-btn" data-position="top-center"></button>
+                <button type="button" class="position-btn" data-position="top-right"></button>
+                <button type="button" class="position-btn" data-position="middle-left"></button>
+                <button type="button" class="position-btn" data-position="center"></button>
+                <button type="button" class="position-btn" data-position="middle-right"></button>
+                <button type="button" class="position-btn active" data-position="bottom-left"></button>
+                <button type="button" class="position-btn" data-position="bottom-center"></button>
+                <button type="button" class="position-btn" data-position="bottom-right"></button>
+              </div>
+            </div>
+
+            <!-- Opacity -->
+            <div class="watermark-row">
+              <label class="watermark-field-label">透明度</label>
+              <input type="range" id="watermarkOpacity" class="watermark-slider" min="10" max="100" value="50">
+              <span class="watermark-value" id="opacityValue">50%</span>
+            </div>
+
+            <!-- Margin -->
+            <div class="watermark-row">
+              <label class="watermark-field-label">边距</label>
+              <input type="range" id="watermarkMargin" class="watermark-slider" min="10" max="100" value="20">
+              <span class="watermark-value" id="marginValue">20px</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Button -->
+        <div class="action-area">
+          <button class="btn btn-primary btn-full" id="cropBtn" disabled>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="6" cy="6" r="3"/>
+              <path d="M6 9v12"/>
+              <rect x="9" y="9" width="9" height="9" rx="2"/>
+            </svg>
+            开始裁剪
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Panel -->
+      <div class="right-panel">
+        <!-- Preview Section -->
+        <section class="preview-section" id="previewSection">
+          <div class="preview-header">
+            <h2 class="preview-title">裁剪预览</h2>
+          </div>
+
+          <div class="preview-grid" id="previewGrid">
+            <div class="empty-state">
+              <div class="empty-state-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                  <circle cx="8.5" cy="8.5" r="1.5"/>
+                  <polyline points="21 15 16 10 5 21"/>
+                </svg>
+              </div>
+              <p class="empty-state-text">上传图片后即可预览裁剪效果</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Image Info -->
+        <div class="image-info hidden" id="imageInfo">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Download Section -->
+        <div class="download-section hidden" id="downloadSection">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p class="footer-text">
+        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+        图片全程本地处理，不上传服务器
+      </p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
